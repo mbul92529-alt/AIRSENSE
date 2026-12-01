@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>AIRSENSE IoT — Simulasi Monitoring Kualitas Udara</title>
+<style>
+:root{--navy:#10243b;--blue:#1976d2;--cyan:#19b7c7;--green:#20a879;--bg:#f2f6fa;--ink:#1d3045;--muted:#6b7c8f;--line:#dce6ee}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font-family:Inter,Segoe UI,Arial,sans-serif}
+header{background:linear-gradient(120deg,#10243b,#145a88);color:white;padding:25px max(20px,calc((100vw - 1200px)/2))}
+header h1{margin:0;font-size:clamp(24px,4vw,36px)}header p{margin:8px 0 0;color:#d7e8f4}
+.wrap{max-width:1200px;margin:22px auto;padding:0 18px}.notice{background:#fff5df;border:1px solid #f0d69d;color:#74521a;border-radius:12px;padding:12px 15px;margin-bottom:16px;font-size:14px}
+.toolbar{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:16px}.btn{border:0;border-radius:10px;padding:11px 16px;font-weight:700;cursor:pointer;background:var(--blue);color:white}.btn.alt{background:#e3edf5;color:#17334e}.btn.stop{background:#b94a48}
+.grid{display:grid;grid-template-columns:repeat(4,1fr);gap:14px}.card,.panel{background:white;border:1px solid var(--line);border-radius:15px;padding:17px;box-shadow:0 5px 20px #18334b0b}
+.label{color:var(--muted);font-size:13px;font-weight:700}.value{font-size:32px;font-weight:800;margin:8px 0 3px}.unit{font-size:13px;color:var(--muted)}.status{display:inline-block;border-radius:20px;padding:5px 10px;font-size:12px;font-weight:800;background:#e2f7ed;color:#167a51}
+.layout{display:grid;grid-template-columns:1.45fr .8fr;gap:14px;margin-top:14px}.panel h2{font-size:17px;margin:0 0 13px}.chartbox{height:260px}canvas{width:100%;height:100%}.controls{display:grid;gap:13px}.control label{display:flex;justify-content:space-between;font-size:13px;font-weight:700;margin-bottom:5px}.control input{width:100%;accent-color:var(--blue)}.log{margin-top:14px;overflow:auto}.log table{width:100%;border-collapse:collapse;font-size:13px}.log th,.log td{padding:9px;border-bottom:1px solid var(--line);text-align:left}.log th{color:var(--muted)}.foot{font-size:12px;color:var(--muted);margin:18px 0 28px}
+@media(max-width:850px){.grid{grid-template-columns:repeat(2,1fr)}.layout{grid-template-columns:1fr}}@media(max-width:480px){.grid{grid-template-columns:1fr 1fr}.value{font-size:25px}}
+</style></head>
+<body>
+<header><h1>🌬 AIRSENSE IoT</h1><p>Simulasi Monitoring Kualitas Udara • ESP32 + PMS5003 + DHT22</p></header>
+<main class="wrap">
+<div class="notice"><b>MODE SIMULASI — TANPA HARDWARE.</b> Semua angka dibuat secara sintetis di browser untuk menguji antarmuka dan alur data. Ini bukan hasil pengukuran nyata, bukan alat ukur tersertifikasi, dan bukan AQI resmi.</div>
+<div class="toolbar">
+<button class="btn" id="start">▶ Mulai simulasi</button><button class="btn stop" id="pause">Ⅱ Jeda</button><button class="btn alt" id="random">↻ Acak kondisi</button><button class="btn alt" id="csv">↓ Unduh CSV</button>
+<span class="status" id="connection">SIMULATION ONLINE</span>
+</div>
+<section class="grid">
+<div class="card"><div class="label">PM2.5</div><div class="value" id="pm25">12</div><div class="unit">µg/m³ • PMS5003 (simulasi)</div></div>
+<div class="card"><div class="label">PM10</div><div class="value" id="pm10">18</div><div class="unit">µg/m³ • PMS5003 (simulasi)</div></div>
+<div class="card"><div class="label">Suhu</div><div class="value" id="temp">28.5</div><div class="unit">°C • DHT22 (simulasi)</div></div>
+<div class="card"><div class="label">Kelembapan</div><div class="value" id="rh">71</div><div class="unit">%RH • DHT22 (simulasi)</div></div>
+</section>
+<div class="layout">
+<section class="panel"><h2>Tren pembacaan PM2.5</h2><div class="chartbox"><canvas id="chart" width="900" height="320"></canvas></div></section>
+<section class="panel"><h2>Kontrol lingkungan simulasi</h2>
+<div class="controls">
+<div class="control"><label>Partikulat dasar <span id="pmlabel">12 µg/m³</span></label><input id="pmset" type="range" min="3" max="180" value="12"></div>
+<div class="control"><label>Suhu <span id="tlabel">28.5 °C</span></label><input id="tset" type="range" min="18" max="40" step=".1" value="28.5"></div>
+<div class="control"><label>Kelembapan <span id="rlabel">71 %RH</span></label><input id="rset" type="range" min="25" max="95" value="71"></div>
+<div class="card"><div class="label">Interpretasi demo PM2.5</div><div class="value" style="font-size:22px" id="condition">Indikasi rendah</div><div class="unit">Kategori demonstrasi, bukan klasifikasi resmi.</div></div>
+</div></section>
+</div>
+<section class="panel log"><h2>Log data terbaru</h2><table><thead><tr><th>Waktu</th><th>PM2.5</th><th>PM10</th><th>Suhu</th><th>RH</th><th>Mode</th></tr></thead><tbody id="rows"></tbody></table></section>
+<div class="foot">AIRSENSE IoT • Prototipe simulasi akademik. Untuk sistem nyata diperlukan perangkat, validasi sensor, kalibrasi/komparasi, dan pengujian lapangan. PM2.5 dan PM10 pada implementasi fisik harus berasal dari sensor partikulat yang sesuai, bukan MQ-135.</div>
+</main>
+<script>
+let running=false,timer=null,history=[],latest={pm25:12,pm10:18,temp:28.5,rh:71};
+const $=id=>document.getElementById(id);
+function draw(){let c=$("chart"),ctx=c.getContext("2d"),w=c.width,h=c.height;ctx.clearRect(0,0,w,h);ctx.strokeStyle="#e4ebf1";ctx.lineWidth=1;
+for(let i=0;i<5;i++){let y=20+i*(h-55)/4;ctx.beginPath();ctx.moveTo(55,y);ctx.lineTo(w-15,y);ctx.stroke();ctx.fillStyle="#718296";ctx.font="15px Arial";ctx.fillText(String(Math.round(200-i*50)),8,y+5)}
+if(history.length<2)return;let max=200;ctx.strokeStyle="#1976d2";ctx.lineWidth=4;ctx.beginPath();history.forEach((v,i)=>{let x=55+i*(w-80)/(history.length-1),y=20+(h-55)*(1-v.pm25/max);i?ctx.lineTo(x,y):ctx.moveTo(x,y)});ctx.stroke();
+history.forEach((v,i)=>{let x=55+i*(w-80)/(history.length-1),y=20+(h-55)*(1-v.pm25/max);ctx.fillStyle="#19b7c7";ctx.beginPath();ctx.arc(x,y,4,0,Math.PI*2);ctx.fill()})}
+function update(){let base=+$("pmset").value,pm25=Math.max(1,Math.round(base+(Math.random()-.5)*Math.max(3,base*.18))),pm10=Math.round(pm25*(1.25+Math.random()*.55)),temp=+$("tset").value+(Math.random()-.5)*.5,rh=+$("rset").value+(Math.random()-.5)*2;
+latest={pm25,pm10,temp:+temp.toFixed(1),rh:Math.round(rh)};
+$("pm25").textContent=pm25;$("pm10").textContent=pm10;$("temp").textContent=latest.temp;$("rh").textContent=latest.rh;
+$("pmlabel").textContent=base+" µg/m³";$("tlabel").textContent=$("tset").value+" °C";$("rlabel").textContent=$("rset").value+" %RH";
+$("condition").textContent=pm25<15?"Indikasi rendah":pm25<35?"Indikasi meningkat":pm25<75?"Indikasi tinggi":"Indikasi sangat tinggi";
+history.push({...latest,time:new Date().toLocaleTimeString("id-ID")});if(history.length>30)history.shift();draw();
+$("rows").innerHTML=history.slice().reverse().slice(0,8).map(v=>`<tr><td>${v.time}</td><td>${v.pm25}</td><td>${v.pm10}</td><td>${v.temp}</td><td>${v.rh}</td><td>SIMULATION</td></tr>`).join("");
+}
+function start(){if(running)return;running=true;$("connection").textContent="SIMULATION ONLINE";timer=setInterval(update,1800);update()}
+function pause(){running=false;clearInterval(timer);$("connection").textContent="SIMULATION PAUSED"}
+$("start").onclick=start;$("pause").onclick=pause;$("random").onclick=()=>{$("pmset").value=3+Math.floor(Math.random()*178);$("tset").value=(20+Math.random()*16).toFixed(1);$("rset").value=30+Math.floor(Math.random()*60);update()};
+$("csv").onclick=()=>{let lines=["time,pm25_ug_m3,pm10_ug_m3,temp_c,humidity_rh,mode",...history.map(v=>[v.time,v.pm25,v.pm10,v.temp,v.rh,"SIMULATION"].join(","))];let a=document.createElement("a");a.href=URL.createObjectURL(new Blob([lines.join("\\n")],{type:"text/csv"}));a.download="airsense-simulation-log.csv";a.click();URL.revokeObjectURL(a.href)};
+$("pmset").oninput=update;$("tset").oninput=update;$("rset").oninput=update;start();
+</script></body></html>
