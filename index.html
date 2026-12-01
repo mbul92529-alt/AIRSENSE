@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="AIRSENSE IoT - simulasi monitoring kualitas udara berbasis ESP32 tanpa perangkat keras.">
+  <meta name="theme-color" content="#10243b">
+  <title>AIRSENSE IoT | Simulasi Monitoring Kualitas Udara</title>
+  <link rel="stylesheet" href="style.css">
+  <script src="script.js" defer></script>
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand-mark" aria-hidden="true">🌬</div>
+    <div class="brand-copy">
+      <p class="eyebrow">PROYEK UTS • PENGANTAR REKAYASA DAN DESAIN</p>
+      <h1>AIRSENSE <span>IoT</span></h1>
+      <p class="subtitle">Monitoring Kualitas Udara Menggunakan ESP32</p>
+    </div>
+    <div class="live-pill"><span class="pulse"></span><span id="runState">SIMULASI AKTIF</span></div>
+  </header>
+
+  <main class="container">
+    <section class="notice" role="note">
+      <strong>MODE DEMONSTRASI TANPA HARDWARE</strong>
+      <p>Nilai yang ditampilkan merupakan data sintetis yang dibuat di browser. Dashboard ini digunakan untuk mendemonstrasikan alur pemantauan dan antarmuka, bukan hasil pengukuran sensor nyata, bukan alat ukur tersertifikasi, dan bukan nilai AQI resmi.</p>
+    </section>
+
+    <section class="section-heading">
+      <div><p class="eyebrow">DASHBOARD PEMANTAUAN</p><h2>Kondisi udara saat ini</h2></div>
+      <div class="timestamp" id="clock">--:--:--</div>
+    </section>
+
+    <section class="metrics" aria-label="Pembacaan sensor simulasi">
+      <article class="metric-card"><div class="metric-top"><span>PM2.5</span><span class="metric-icon">◉</span></div><div class="metric-value"><span id="pm25">12</span><small>µg/m³</small></div><p class="metric-foot">Sensor partikulat PMS5003 • simulasi</p></article>
+      <article class="metric-card"><div class="metric-top"><span>PM10</span><span class="metric-icon">◉</span></div><div class="metric-value"><span id="pm10">18</span><small>µg/m³</small></div><p class="metric-foot">Sensor partikulat PMS5003 • simulasi</p></article>
+      <article class="metric-card"><div class="metric-top"><span>Suhu</span><span class="metric-icon">♨</span></div><div class="metric-value"><span id="temp">28.5</span><small>°C</small></div><p class="metric-foot">Sensor DHT22 • simulasi</p></article>
+      <article class="metric-card"><div class="metric-top"><span>Kelembapan</span><span class="metric-icon">💧</span></div><div class="metric-value"><span id="humidity">71</span><small>%RH</small></div><p class="metric-foot">Sensor DHT22 • simulasi</p></article>
+    </section>
+
+    <section class="status-row">
+      <div class="status-card"><div><p class="eyebrow">INDIKASI PM2.5</p><h3 id="airStatus">Indikasi rendah</h3><p id="statusDescription">Nilai partikulat simulasi berada pada rentang rendah.</p></div><div class="status-score" id="statusScore">12</div></div>
+      <div class="action-card">
+        <p class="eyebrow">KONTROL SIMULATOR</p>
+        <div class="button-row"><button id="startBtn" class="btn primary">▶ Mulai</button><button id="pauseBtn" class="btn secondary">Ⅱ Jeda</button><button id="randomBtn" class="btn secondary">↻ Acak kondisi</button><button id="csvBtn" class="btn outline">↓ Ekspor CSV</button></div>
+        <p class="small-note" id="controlMessage">Simulasi berjalan otomatis. Gunakan kontrol untuk mengubah skenario.</p>
+      </div>
+    </section>
+
+    <section class="content-grid">
+      <article class="panel chart-panel"><div class="panel-heading"><div><p class="eyebrow">DATA BERKALA</p><h2>Tren partikulat PM2.5</h2></div><span class="tag">30 pembacaan terakhir</span></div><div class="chart-wrap"><canvas id="trendChart" width="900" height="330" aria-label="Grafik tren PM2.5 simulasi"></canvas></div><div class="chart-legend"><span></span> PM2.5 (µg/m³)</div></article>
+      <article class="panel controls-panel"><div class="panel-heading"><div><p class="eyebrow">PENGATURAN INPUT</p><h2>Ubah kondisi lingkungan</h2></div></div>
+        <div class="slider-control"><label for="pmSlider">Partikulat dasar <b id="pmSliderValue">12 µg/m³</b></label><input id="pmSlider" type="range" min="3" max="180" value="12"><div class="range-labels"><span>Rendah</span><span>Tinggi</span></div></div>
+        <div class="slider-control"><label for="tempSlider">Suhu <b id="tempSliderValue">28.5 °C</b></label><input id="tempSlider" type="range" min="18" max="40" step="0.1" value="28.5"><div class="range-labels"><span>18 °C</span><span>40 °C</span></div></div>
+        <div class="slider-control"><label for="humiditySlider">Kelembapan <b id="humiditySliderValue">71 %RH</b></label><input id="humiditySlider" type="range" min="25" max="95" value="71"><div class="range-labels"><span>25%</span><span>95%</span></div></div>
+        <div class="info-box"><strong>Catatan interpretasi</strong><p>Kategori rendah/meningkat/tinggi pada demo ini hanya label ilustratif untuk menunjukkan respons antarmuka. Untuk penilaian kualitas udara yang sah diperlukan standar acuan, sensor terkalibrasi, dan validasi.</p></div>
+      </article>
+    </section>
+
+    <section class="panel log-panel"><div class="panel-heading"><div><p class="eyebrow">RIWAYAT PEMBACAAN</p><h2>Log data simulasi</h2></div><span class="tag" id="recordCount">0 data tersimpan</span></div><div class="table-wrap"><table><thead><tr><th>Waktu</th><th>PM2.5</th><th>PM10</th><th>Suhu</th><th>Kelembapan</th><th>Sumber</th></tr></thead><tbody id="logRows"><tr><td colspan="6" class="empty">Menyiapkan data simulasi…</td></tr></tbody></table></div></section>
+
+    <section class="architecture"><div><p class="eyebrow">ALUR SISTEM YANG DIRANCANG</p><h2>Dari sensor ke dashboard</h2><p class="architecture-copy">Pada implementasi fisik, sensor mengirimkan data ke ESP32. Mikrokontroler memproses data dan mengirimkannya melalui Wi-Fi ke dashboard pemantauan.</p></div><div class="flow"><div class="flow-item"><b>01</b><strong>PMS5003</strong><small>PM2.5 & PM10</small></div><i>→</i><div class="flow-item"><b>02</b><strong>DHT22</strong><small>Suhu & RH</small></div><i>→</i><div class="flow-item active"><b>03</b><strong>ESP32</strong><small>Pemrosesan & Wi-Fi</small></div><i>→</i><div class="flow-item"><b>04</b><strong>Dashboard</strong><small>Visualisasi data</small></div></div></section>
+
+    <footer><strong>AIRSENSE IoT</strong><span>Proyek individu • Andre Irawan • NIM 2622011 • Teknik Komputer</span><p>Simulasi akademik tanpa perangkat keras. Data demonstrasi tidak mewakili kondisi lingkungan aktual.</p></footer>
+  </main>
+</body>
+</html>
